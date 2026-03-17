@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IEC Readiness Assistant — Check Your Documents</title>
+  <meta name="description" content="Find out which documents you need for Import Export Code (IEC) registration in India. Free checklist for MSMEs, traders, and first-time exporters.">
+  <meta property="og:title" content="IEC Readiness Assistant">
+  <meta property="og:description" content="Get your personalised IEC document checklist in 3 minutes. Free tool for Indian businesses.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --card-bg: #ffffff;
+      --assistant-bg: #e8f4fd;
+      --assistant-border: #b8dff5;
+      --user-bg: #1a56db;
+      --user-text: #ffffff;
+      --accent: #1a56db;
+      --accent-hover: #1544b8;
+      --text: #1f2937;
+      --text-light: #6b7280;
+      --border: #e5e7eb;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-lg: 0 4px 14px rgba(0,0,0,0.1);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      max-height: 100dvh;
+    }
+
+    .header {
+      text-align: center;
+      padding: 24px 16px 16px;
+    }
+    .header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .header p {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+    .header .badge {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #059669;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scroll-behavior: smooth;
+    }
+
+    .msg {
+      display: flex;
+      gap: 8px;
+      max-width: 88%;
+      animation: fadeUp 0.25s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.assistant { align-self: flex-start; }
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+    .msg .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .msg.assistant .avatar { background: var(--assistant-bg); }
+    .msg.user .avatar { background: var(--user-bg); color: white; font-size: 0.7rem; }
+
+    .msg .bubble {
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      box-shadow: var(--shadow);
+    }
+    .msg.assistant .bubble {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user .bubble {
+      background: var(--user-bg);
+      color: var(--user-text);
+      border-bottom-right-radius: 4px;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      max-width: 88%;
+      align-self: flex-start;
+      padding-left: 38px;
+      animation: fadeUp 0.25s ease-out;
+    }
+    .options button {
+      background: var(--card-bg);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .options button:hover {
+      background: var(--accent);
+      color: white;
+    }
+    .options button:active { transform: scale(0.97); }
+
+    .input-row {
+      display: none;
+      gap: 8px;
+      padding: 12px 0 4px;
+      max-width: 88%;
+      align-self: flex-start;
+      padding-left: 38px;
+      width: calc(100% - 38px);
+      animation: fadeUp 0.25s ease-out;
+    }
+    .input-row.visible { display: flex; }
+    .input-row input {
+      flex: 1;
+      padding: 9px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 99px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input-row input:focus { border-color: var(--accent); }
+    .input-row button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .input-row button:hover { background: var(--accent-hover); }
+
+    .typing {
+      display: flex;
+      gap: 4px;
+      padding: 10px 14px;
+      align-self: flex-start;
+      margin-left: 38px;
+    }
+    .typing span {
+      width: 7px; height: 7px;
+      background: #cbd5e1;
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink {
+      0%, 60%, 100% { opacity: 0.3; }
+      30% { opacity: 1; }
+    }
+
+    .checklist-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 8px;
+      max-width: 88%;
+      align-self: flex-start;
+      margin-left: 38px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeUp 0.3s ease-out;
+    }
+    .checklist-card h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .checklist-card .subtitle {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      margin-bottom: 14px;
+    }
+    .checklist-card ol {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .checklist-card li {
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .checklist-card li strong {
+      color: var(--text);
+    }
+    .checklist-card li em {
+      color: var(--text-light);
+      font-style: italic;
+    }
+    .checklist-card .note {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #fef9e7;
+      border-left: 3px solid #f59e0b;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: #92400e;
+      line-height: 1.5;
+    }
+    .checklist-card .note a {
+      color: #92400e;
+      font-weight: 600;
+    }
+    .checklist-card .actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .checklist-card .actions button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .checklist-card .actions button:hover { background: var(--accent-hover); }
+    .checklist-card .actions .secondary-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+    }
+    .checklist-card .actions .secondary-btn:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .copied-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .copied-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .restart-row {
+      display: none;
+      justify-content: center;
+      padding: 12px 0;
+      animation: fadeUp 0.25s ease-out;
+    }
+    .restart-row.visible { display: flex; }
+    .restart-row button {
+      background: transparent;
+      color: var(--text-light);
+      border: 1.5px solid var(--border);
+      padding: 8px 20px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .restart-row button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 12px 0 4px;
+      font-size: 0.7rem;
+      color: var(--text-light);
+    }
+    .footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 480px) {
+      body { padding: 8px; }
+      .msg { max-width: 92%; }
+      .options { max-width: 92%; padding-left: 0; }
+      .input-row { padding-left: 0; width: 100%; max-width: 92%; }
+      .checklist-card { margin-left: 0; max-width: 100%; }
+      .msg .avatar { display: none; }
+      .msg .bubble { font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>IEC Readiness Assistant</h1>
+      <p>Find out which documents you need for IEC registration in 3 minutes.</p>
+      <span class="badge">Free Tool</span>
+    </div>
+
+    <div class="chat-area" id="chatArea"></div>
+
+    <div class="restart-row" id="restartRow">
+      <button onclick="restartChat()">Start again</button>
+    </div>
+
+    <div class="footer">
+      This tool provides general guidance only. Always verify with the <a href="https://dgft.gov.in" target="_blank" rel="noopener">official DGFT portal</a>.
+    </div>
+  </div>
+
+  <div class="copied-toast" id="toast">Checklist copied!</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var chatArea = document.getElementById('chatArea');
+  var restartRow = document.getElementById('restartRow');
+  var toastEl = document.getElementById('toast');
+
+  var answers = {};
+  var currentStep = 0;
+  var checklistData = null;
+
+  var questions = [
+    {
+      key: 'businessType',
+      text: 'What is your business type?',
+      type: 'options',
+      options: ['Proprietorship', 'Partnership Firm', 'Private Limited Company', 'LLP', 'Trust / Society', 'Other']
+    },
+    {
+      key: 'hasGST',
+      text: 'Do you have GST registration for this business?',
+      type: 'options',
+      options: ['Yes, I have GST', 'No GST yet']
+    },
+    {
+      key: 'addressType',
+      text: 'Which address will you use for IEC registration?',
+      type: 'options',
+      options: ['Office / Shop', 'Factory', 'Home address', 'Other']
+    },
+    {
+      key: 'bankStatus',
+      text: 'Do you have a current account in the business name?',
+      type: 'options',
+      options: ['Yes', 'No, only savings account', 'Not opened yet']
+    },
+    {
+      key: 'name',
+      text: 'Last question \u2014 what is your name? (optional, you can skip)',
+      type: 'input',
+      placeholder: 'Your name...',
+      skipLabel: 'Skip'
+    }
+  ];
+
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.textContent;
+  }
+
+  function scrollToBottom() {
+    requestAnimationFrame(function() {
+      chatArea.scrollTop = chatArea.scrollHeight;
+    });
+  }
+
+  function createEl(tag, className) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    return el;
+  }
+
+  function addAssistantMsg(text) {
+    var row = createEl('div', 'msg assistant');
+    var avatar = createEl('div', 'avatar');
+    avatar.textContent = '\uD83E\uDD16';
+    var bubble = createEl('div', 'bubble');
+    bubble.textContent = text;
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+    chatArea.appendChild(row);
+    scrollToBottom();
+  }
+
+  function addUserMsg(text) {
+    var row = createEl('div', 'msg user');
+    var avatar = createEl('div', 'avatar');
+    avatar.textContent = 'You';
+    var bubble = createEl('div', 'bubble');
+    bubble.textContent = text;
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+    chatArea.appendChild(row);
+    scrollToBottom();
+  }
+
+  function showTyping() {
+    var div = createEl('div', 'typing');
+    div.id = 'typingIndicator';
+    for (var i = 0; i < 3; i++) {
+      div.appendChild(createEl('span'));
+    }
+    chatArea.appendChild(div);
+    scrollToBottom();
+  }
+
+  function hideTyping() {
+    var el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  function showOptions(opts, callback) {
+    var div = createEl('div', 'options');
+    div.id = 'currentOptions';
+    opts.forEach(function(opt) {
+      var btn = createEl('button');
+      btn.textContent = opt;
+      btn.addEventListener('click', function() {
+        div.remove();
+        callback(opt);
+      });
+      div.appendChild(btn);
+    });
+    chatArea.appendChild(div);
+    scrollToBottom();
+  }
+
+  function showTextInput(placeholder, skipLabel, callback) {
+    var row = createEl('div', 'input-row visible');
+    row.id = 'currentInput';
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = placeholder;
+    input.autocomplete = 'name';
+    input.id = 'nameInput';
+
+    var submitBtn = createEl('button');
+    submitBtn.textContent = 'Send';
+
+    row.appendChild(input);
+    row.appendChild(submitBtn);
+    chatArea.appendChild(row);
+
+    var skipDiv = null;
+    if (skipLabel) {
+      skipDiv = createEl('div', 'options');
+      skipDiv.id = 'skipOption';
+      var skipBtn = createEl('button');
+      skipBtn.textContent = skipLabel;
+      skipBtn.addEventListener('click', function() {
+        row.remove();
+        skipDiv.remove();
+        callback('');
+      });
+      skipDiv.appendChild(skipBtn);
+      chatArea.appendChild(skipDiv);
+    }
+
+    function submit() {
+      var val = input.value.trim();
+      row.remove();
+      if (skipDiv) skipDiv.remove();
+      callback(val);
+    }
+
+    submitBtn.addEventListener('click', submit);
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') submit();
+    });
+    input.focus();
+    scrollToBottom();
+  }
+
+  function delay(ms) {
+    return new Promise(function(r) { setTimeout(r, ms); });
+  }
+
+  function generateChecklist() {
+    var businessType = answers.businessType || '';
+    var hasGST = answers.hasGST || '';
+    var addressType = answers.addressType || '';
+    var bankStatus = answers.bankStatus || '';
+    var name = answers.name || '';
+
+    var displayName = name || 'there';
+    var isProprietorship = businessType === 'Proprietorship';
+    var isCompanyOrLLP = (businessType === 'Private Limited Company' || businessType === 'LLP');
+    var isPartnership = businessType === 'Partnership Firm';
+    var isTrust = businessType === 'Trust / Society';
+    var noGST = hasGST === 'No GST yet';
+    var isHome = addressType === 'Home address';
+    var hasCurrentAccount = bankStatus === 'Yes';
+
+    var items = [];
+
+    // 1. Business registration proof
+    if (isProprietorship) {
+      if (noGST) {
+        items.push({
+          title: 'Business Registration Proof',
+          detail: 'Since you don\'t have GST yet, you can use Shop & Establishment Certificate, Udyam Registration (MSME), or any government-issued registration showing your business name.',
+          tip: 'Tip: Udyam registration is free and quick \u2014 apply at udyamregistration.gov.in.'
+        });
+      } else {
+        items.push({
+          title: 'GST Registration Certificate',
+          detail: 'Your GST certificate in the proprietor\'s name. Download from the GST portal if you don\'t have a printed copy.',
+          tip: ''
+        });
+      }
+    } else if (isPartnership) {
+      items.push({
+        title: 'Partnership Deed',
+        detail: 'Registered partnership deed showing all partner names, profit sharing, and business address.',
+        tip: ''
+      });
+    } else if (isCompanyOrLLP) {
+      items.push({
+        title: 'Certificate of Incorporation',
+        detail: 'Your ' + businessType + ' incorporation certificate from MCA. Also keep the MoA/AoA (for Pvt Ltd) or LLP Agreement handy.',
+        tip: ''
+      });
+    } else if (isTrust) {
+      items.push({
+        title: 'Trust Deed / Society Registration',
+        detail: 'Trust deed (for trusts) or society registration certificate. Must show the name of the authorised person.',
+        tip: ''
+      });
+    } else {
+      items.push({
+        title: 'Business Registration Proof',
+        detail: 'Any government-issued registration document showing your business name and address (GST certificate, Udyam, Shop & Establishment, etc.).',
+        tip: ''
+      });
+    }
+
+    // 2. PAN
+    if (isProprietorship) {
+      items.push({
+        title: 'PAN Card',
+        detail: 'PAN card of the proprietor (your personal PAN is your business PAN for proprietorship).',
+        tip: ''
+      });
+    } else {
+      items.push({
+        title: 'PAN Card (Business + Signatory)',
+        detail: 'PAN of the ' + businessType + ' entity AND PAN of the authorised signatory who will apply for IEC.',
+        tip: ''
+      });
+    }
+
+    // 3. Identity proof
+    items.push({
+      title: 'Identity Proof of Applicant',
+      detail: 'Aadhaar card of the person signing the IEC application. Passport or Voter ID also accepted.',
+      tip: ''
+    });
+
+    // 4. Address proof
+    if (isHome) {
+      items.push({
+        title: 'Address Proof (Home Address)',
+        detail: 'Latest electricity bill, property tax receipt, or rent agreement for your home address.',
+        tip: 'Note: Home address is allowed for many small exporters, but make sure all documents (GST, bank, IEC) use the same address to avoid rejection.'
+      });
+    } else {
+      items.push({
+        title: 'Address Proof of Business Place',
+        detail: 'Proof of address for your ' + addressType.toLowerCase() + ' \u2014 latest electricity bill, landline bill, property tax receipt, or rent agreement with the property owner\'s NOC.',
+        tip: ''
+      });
+    }
+
+    // 5. Bank proof
+    if (hasCurrentAccount) {
+      items.push({
+        title: 'Bank Account Proof',
+        detail: 'Cancelled cheque or bank certificate/letter from your current account in the business name. The account name should match the IEC applicant name exactly.',
+        tip: ''
+      });
+    } else {
+      items.push({
+        title: 'Bank Account \u2014 Action Needed',
+        detail: 'You need a current account in the business name before applying for IEC. Visit your bank with your business registration proof and PAN to open one.',
+        tip: 'Some banks offer current accounts with zero minimum balance for MSMEs.'
+      });
+    }
+
+    // 6. Photograph
+    items.push({
+      title: 'Passport-size Photograph',
+      detail: 'Recent colour photograph of the applicant/authorised signatory. Digital format (JPG/PNG) needed for online DGFT application.',
+      tip: ''
+    });
+
+    // 7. Digital Signature (for non-proprietorship)
+    if (!isProprietorship) {
+      items.push({
+        title: 'Digital Signature Certificate (DSC)',
+        detail: 'Class 3 DSC of the authorised signatory for signing the IEC application online. You can get one from any certifying authority (eMudhra, Sify, etc.).',
+        tip: ''
+      });
+    }
+
+    // 8. GST note if missing
+    if (noGST) {
+      items.push({
+        title: 'GST Registration \u2014 Recommended',
+        detail: 'GST is not always mandatory for IEC, but most exporters benefit from having it. You can apply for GST at gst.gov.in. Many export transactions are zero-rated under GST.',
+        tip: ''
+      });
+    }
+
+    var summaryParts = [];
+    summaryParts.push(businessType);
+    summaryParts.push(hasGST === 'Yes, I have GST' ? 'GST available' : 'no GST yet');
+    summaryParts.push('using ' + addressType.toLowerCase());
+    summaryParts.push(hasCurrentAccount ? 'current account ready' : 'no current account yet');
+
+    return {
+      items: items,
+      displayName: displayName,
+      summaryText: summaryParts.join(', '),
+      businessType: businessType,
+      hasGST: hasGST,
+      addressType: addressType,
+      bankStatus: bankStatus
+    };
+  }
+
+  function buildChecklistText(data) {
+    var lines = [];
+    lines.push('IEC READINESS CHECKLIST');
+    lines.push('Prepared for: ' + data.displayName);
+    lines.push('Business: ' + data.businessType + ' | GST: ' + data.hasGST + ' | Address: ' + data.addressType + ' | Bank A/c: ' + data.bankStatus);
+    lines.push('\u2500'.repeat(40));
+    lines.push('');
+    data.items.forEach(function(item, i) {
+      lines.push((i + 1) + '. ' + item.title);
+      lines.push('   ' + item.detail);
+      if (item.tip) lines.push('   ' + item.tip);
+      lines.push('');
+    });
+    lines.push('\u2500'.repeat(40));
+    lines.push('This is general guidance. Please verify with the official DGFT portal (dgft.gov.in) before filing.');
+    lines.push('Generated by IEC Readiness Assistant');
+    return lines.join('\n');
+  }
+
+  function showChecklist(data) {
+    var card = createEl('div', 'checklist-card');
+
+    // Title
+    var h3 = createEl('h3');
+    h3.textContent = 'Your IEC Document Checklist';
+    card.appendChild(h3);
+
+    // Subtitle
+    var sub = createEl('div', 'subtitle');
+    var prefix = data.displayName === 'there' ? 'Based on your answers' : data.displayName + ', based on your answers';
+    sub.textContent = prefix + ' (' + data.summaryText + ')';
+    card.appendChild(sub);
+
+    // Ordered list
+    var ol = document.createElement('ol');
+    data.items.forEach(function(item) {
+      var li = document.createElement('li');
+
+      var strong = document.createElement('strong');
+      strong.textContent = item.title;
+      li.appendChild(strong);
+
+      li.appendChild(document.createElement('br'));
+      li.appendChild(document.createTextNode(item.detail));
+
+      if (item.tip) {
+        li.appendChild(document.createElement('br'));
+        var em = document.createElement('em');
+        em.textContent = item.tip;
+        li.appendChild(em);
+      }
+
+      ol.appendChild(li);
+    });
+    card.appendChild(ol);
+
+    // Disclaimer note
+    var note = createEl('div', 'note');
+    note.textContent = 'Exact requirements may change based on latest DGFT circulars. Always cross-check with the official DGFT portal (dgft.gov.in) before filing your application.';
+    card.appendChild(note);
+
+    // Action buttons
+    var actions = createEl('div', 'actions');
+
+    var copyBtn = createEl('button');
+    copyBtn.textContent = 'Copy Checklist';
+    copyBtn.addEventListener('click', function() { copyChecklist(); });
+    actions.appendChild(copyBtn);
+
+    var againBtn = createEl('button', 'secondary-btn');
+    againBtn.textContent = 'Check Again';
+    againBtn.addEventListener('click', function() { restartChat(); });
+    actions.appendChild(againBtn);
+
+    card.appendChild(actions);
+    chatArea.appendChild(card);
+    scrollToBottom();
+  }
+
+  function copyChecklist() {
+    if (!checklistData) return;
+    var text = buildChecklistText(checklistData);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showToast).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+
+    function fallbackCopy() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+      showToast();
+    }
+  }
+
+  function showToast() {
+    toastEl.classList.add('show');
+    setTimeout(function() { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  async function askQuestion(step) {
+    var q = questions[step];
+    showTyping();
+    await delay(600 + Math.random() * 400);
+    hideTyping();
+    addAssistantMsg(q.text);
+
+    return new Promise(function(resolve) {
+      if (q.type === 'options') {
+        showOptions(q.options, function(val) {
+          addUserMsg(val);
+          answers[q.key] = val;
+          resolve();
+        });
+      } else if (q.type === 'input') {
+        showTextInput(q.placeholder, q.skipLabel, function(val) {
+          addUserMsg(val || '(skipped)');
+          answers[q.key] = val;
+          resolve();
+        });
+      }
+    });
+  }
+
+  async function runChat() {
+    showTyping();
+    await delay(800);
+    hideTyping();
+    addAssistantMsg('Namaste! I\'ll help you check which documents you need for Import Export Code (IEC). Answer a few questions and I\'ll prepare a personalised checklist for you.');
+
+    await delay(500);
+
+    for (var i = 0; i < questions.length; i++) {
+      currentStep = i;
+      await askQuestion(i);
+      await delay(300);
+    }
+
+    showTyping();
+    await delay(1200);
+    hideTyping();
+
+    checklistData = generateChecklist();
+    var namePrefix = checklistData.displayName === 'there' ? 'Your' : checklistData.displayName + ', your';
+    addAssistantMsg(namePrefix + ' checklist is ready! Here are the documents you should keep ready before applying for IEC:');
+
+    await delay(400);
+    showChecklist(checklistData);
+
+    await delay(600);
+    showTyping();
+    await delay(500);
+    hideTyping();
+    addAssistantMsg('Need help with the actual IEC filing? A CA or trade consultant can handle it for Rs 1,500\u20133,000 typically. All the best with your export journey!');
+
+    restartRow.classList.add('visible');
+  }
+
+  window.restartChat = function() {
+    chatArea.textContent = '';
+    restartRow.classList.remove('visible');
+    answers = {};
+    currentStep = 0;
+    checklistData = null;
+    runChat();
+  };
+
+  window.copyChecklist = copyChecklist;
+
+  runChat();
+})();
+</script>
+</body>
+</html>
